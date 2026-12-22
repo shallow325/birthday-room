@@ -1,0 +1,344 @@
+/* ==========================================================================
+   生日 3D 房间 · 第二阶段内容模块 · 公共基底
+   C 版视觉：纯白画廊 / 细黑框 / 深木 / 黄昏暖光
+   所有选择器都在 .bday 命名空间下，不污染主项目样式。
+   ========================================================================== */
+
+.bday,
+.bday * {
+  box-sizing: border-box;
+}
+
+.bday {
+  /* ---- design tokens ---- */
+  --bday-ink: #17140f;
+  --bday-ink-soft: #4a4036;
+  --bday-muted: #8b7b67;
+  --bday-paper: #fffefb;
+  --bday-cream: #f3ead8;
+  --bday-cream-dim: rgba(243, 230, 208, 0.62);
+  --bday-cream-line: rgba(243, 230, 208, 0.24);
+  --bday-newsprint: #efe6d1;
+  --bday-wood-1: #4c311d;
+  --bday-wood-2: #34210f;
+  --bday-wood-3: #1d1209;
+  --bday-amber: #f2b469;
+  --bday-seal: #b4362a;
+
+  --bday-serif: 'Songti SC', 'Noto Serif SC', 'Source Han Serif SC', 'STSong', 'SimSun', 'Times New Roman', serif;
+  --bday-sans: 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Segoe UI', system-ui, sans-serif;
+  --bday-kai: 'Kaiti SC', 'STKaiti', 'KaiTi', '楷体', 'Songti SC', 'SimSun', serif;
+  --bday-latin: Georgia, 'Times New Roman', 'Songti SC', 'SimSun', serif;
+  --bday-mono: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;
+
+  position: fixed;
+  inset: 0;
+  z-index: 2147483000; /* 盖过主项目所有 HUD（loader z=10） */
+  color: var(--bday-cream);
+  font-family: var(--bday-sans);
+  font-size: 14px;
+  line-height: 1.5;
+  text-align: left;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+  opacity: 0;
+  transition: opacity 0.28s ease;
+  isolation: isolate;
+  overflow: hidden;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.bday[hidden] {
+  display: none !important;
+}
+
+/* while a reading overlay is open, the host page underneath must not scroll */
+html.bday-lock,
+body.bday-lock {
+  overflow: hidden !important;
+}
+
+.bday.is-open {
+  opacity: 1;
+}
+
+.bday p,
+.bday h1,
+.bday h2,
+.bday h3,
+.bday h4,
+.bday ol,
+.bday ul,
+.bday li {
+  margin: 0;
+  padding: 0;
+}
+
+.bday button {
+  font: inherit;
+  color: inherit;
+}
+
+.bday:focus,
+.bday:focus-visible {
+  outline: none;
+}
+
+.bday button:focus-visible,
+.bday a:focus-visible,
+.bday [tabindex='0']:focus-visible {
+  outline: 2px solid var(--bday-amber);
+  outline-offset: 3px;
+}
+
+/* ---- dusk backdrop: plum-brown night + low amber sun, echoes body.dusk ---- */
+.bday__bg {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  background:
+    radial-gradient(88% 66% at 80% 14%, rgba(244, 178, 96, 0.52) 0%, rgba(244, 178, 96, 0.16) 36%, transparent 64%),
+    radial-gradient(64% 56% at 12% 92%, rgba(128, 78, 54, 0.42) 0%, transparent 70%),
+    linear-gradient(158deg, #3b3139 0%, #2c2530 44%, #1b1820 100%);
+}
+
+.bday__bg::before {
+  content: '';
+  position: absolute;
+  inset: -40%;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)' opacity='0.6'/%3E%3C/svg%3E");
+  opacity: 0.1;
+  mix-blend-mode: overlay;
+  pointer-events: none;
+}
+
+/* warm light shaft falling from the upper right, like dusk through a window */
+.bday__bg::after {
+  content: '';
+  position: absolute;
+  top: -30%;
+  right: -12%;
+  width: 58%;
+  height: 150%;
+  transform: rotate(24deg);
+  background: linear-gradient(180deg, rgba(255, 214, 158, 0.16) 0%, rgba(255, 214, 158, 0.04) 46%, transparent 78%);
+  filter: blur(22px);
+  pointer-events: none;
+}
+
+/* hairline frame on the dusk wall */
+.bday__frame {
+  position: absolute;
+  inset: 14px;
+  border: 1px solid var(--bday-cream-line);
+  pointer-events: none;
+  z-index: 1;
+}
+
+.bday__frame::before,
+.bday__frame::after {
+  content: '';
+  position: absolute;
+  width: 10px;
+  height: 10px;
+  border: 1px solid rgba(243, 230, 208, 0.5);
+}
+.bday__frame::before {
+  left: -5px;
+  top: -5px;
+  border-right: 0;
+  border-bottom: 0;
+}
+.bday__frame::after {
+  right: -5px;
+  bottom: -5px;
+  border-left: 0;
+  border-top: 0;
+}
+
+/* ---- top bar ---- */
+.bday__bar {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 8;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 26px 36px 0;
+  pointer-events: none;
+}
+
+.bday__bar > * {
+  pointer-events: auto;
+}
+
+.bday__tag {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+  color: var(--bday-cream);
+  white-space: nowrap;
+}
+
+.bday__tag-no {
+  flex: 0 0 auto;
+  width: 28px;
+  height: 28px;
+  display: grid;
+  place-items: center;
+  border: 1px solid rgba(243, 230, 208, 0.55);
+  font-family: var(--bday-serif);
+  font-size: 13px;
+  line-height: 1;
+  color: var(--bday-cream);
+}
+
+.bday__tag-zh {
+  font-family: var(--bday-serif);
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: 0.32em;
+}
+
+.bday__tag-en {
+  padding-left: 12px;
+  border-left: 1px solid rgba(243, 230, 208, 0.26);
+  font-family: var(--bday-latin);
+  font-size: 10px;
+  letter-spacing: 0.32em;
+  color: var(--bday-cream-dim);
+}
+
+.bday__close {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 7px 6px 18px;
+  border: 1px solid rgba(243, 230, 208, 0.42);
+  border-radius: 999px;
+  background: rgba(20, 16, 14, 0.18);
+  color: var(--bday-cream);
+  font-family: var(--bday-sans);
+  font-size: 12px;
+  letter-spacing: 0.2em;
+  line-height: 1;
+  cursor: pointer;
+  transition: background 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+}
+
+.bday__close:hover {
+  background: var(--bday-cream);
+  border-color: var(--bday-cream);
+  color: var(--bday-ink);
+}
+
+.bday__close:active {
+  transform: translateY(1px);
+}
+
+.bday__close-x {
+  width: 24px;
+  height: 24px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: rgba(243, 230, 208, 0.14);
+  font-size: 11px;
+  line-height: 1;
+  letter-spacing: 0;
+  transition: transform 0.35s cubic-bezier(0.2, 0.8, 0.2, 1), background 0.2s ease;
+}
+
+.bday__close:hover .bday__close-x {
+  background: rgba(23, 20, 15, 0.12);
+  transform: rotate(90deg);
+}
+
+/* ---- dark-wood ledge the framed sheet rests on ---- */
+.bday__ledge {
+  position: relative;
+  flex: 0 0 auto;
+  height: 20px;
+  border: 1px solid #120b06;
+  border-top-color: #63432a;
+  background: linear-gradient(180deg, var(--bday-wood-1) 0%, var(--bday-wood-2) 42%, var(--bday-wood-3) 100%);
+  box-shadow:
+    0 24px 36px -12px rgba(0, 0, 0, 0.72),
+    inset 0 1px 0 rgba(255, 205, 150, 0.2);
+  z-index: 2;
+}
+
+.bday__ledge::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: repeating-linear-gradient(
+    90deg,
+    rgba(0, 0, 0, 0.18) 0 1px,
+    transparent 1px 7px,
+    rgba(255, 220, 170, 0.06) 7px 8px,
+    transparent 8px 17px
+  );
+  opacity: 0.75;
+  pointer-events: none;
+}
+
+/* shared sheet shadow */
+.bday__sheet-shadow {
+  box-shadow:
+    0 44px 90px -30px rgba(0, 0, 0, 0.78),
+    0 10px 24px -12px rgba(0, 0, 0, 0.5),
+    0 0 150px rgba(242, 180, 105, 0.1);
+}
+
+/* ---- responsive ---- */
+@media (max-width: 760px) {
+  .bday__frame {
+    inset: 8px;
+  }
+  .bday__bar {
+    padding: 16px 16px 0;
+  }
+  .bday__tag {
+    gap: 8px;
+  }
+  .bday__tag-no {
+    width: 24px;
+    height: 24px;
+    font-size: 12px;
+  }
+  .bday__tag-zh {
+    font-size: 13px;
+    letter-spacing: 0.24em;
+  }
+  .bday__tag-en {
+    display: none;
+  }
+  .bday__close {
+    padding: 5px 6px 5px 13px;
+    font-size: 11px;
+    letter-spacing: 0.14em;
+  }
+  .bday__close-x {
+    width: 22px;
+    height: 22px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bday,
+  .bday *,
+  .bday *::before,
+  .bday *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+  }
+}

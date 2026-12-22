@@ -1,0 +1,197 @@
+:root {
+  --paper: #e6dfd2;
+  --paper-deep: #d8c9b4;
+  --ink: #3a2f24;
+}
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+html,
+body {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+}
+
+body {
+  /* Stage 7 backdrop: one shade deeper/warmer than before. The pale beige
+     void made the cutaway read as a floating dollhouse and left the white
+     wall nothing to stand against; this gives the room a ground and a halo. */
+  background:
+    radial-gradient(115% 88% at 50% 30%, #f4ead8 0%, #e2d2b6 40%, #bda482 74%, #8f775c 100%);
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB',
+    'Microsoft YaHei', sans-serif;
+  color: var(--ink);
+}
+
+/* C version (stage 8 default; A/B day via ?wall=pure / ?wall=warm):
+   backdrop drops to plum-brown night so the lit room glows against it
+   instead of sitting in daytime beige. */
+body.dusk {
+  background:
+    radial-gradient(115% 88% at 50% 30%, #6d5a52 0%, #4c3d42 42%, #2e2833 76%, #1d1a24 100%);
+}
+
+.scene {
+  position: fixed;
+  inset: 0;
+}
+
+.scene canvas {
+  display: block;
+  touch-action: none; /* stage 11: pointer orbit controls own the gestures */
+  cursor: grab;
+}
+
+.scene canvas:active {
+  cursor: grabbing;
+}
+
+/* Stage 11: one-line control hint; fades out after the first drag. */
+.hint {
+  position: fixed;
+  left: 50%;
+  bottom: 18px;
+  transform: translateX(-50%);
+  padding: 7px 16px;
+  border-radius: 999px;
+  background: rgba(38, 30, 24, 0.55);
+  color: #f3ead8;
+  font-size: 12px;
+  letter-spacing: 0.08em;
+  white-space: nowrap;
+  pointer-events: none;
+  transition: opacity 0.8s ease;
+  z-index: 5;
+}
+
+.hint.is-hidden {
+  opacity: 0;
+}
+
+.mode-toggle {
+  position: fixed;
+  top: 18px;
+  right: 20px;
+  padding: 8px 18px;
+  border: 1px solid rgba(243, 234, 216, 0.25);
+  border-radius: 999px;
+  background: rgba(38, 30, 24, 0.65);
+  color: #f3ead8;
+  font-size: 13px;
+  letter-spacing: 0.08em;
+  cursor: pointer;
+  z-index: 6;
+  backdrop-filter: blur(6px);
+  transition: background 0.2s ease, transform 0.15s ease;
+}
+
+.mode-toggle:hover {
+  background: rgba(58, 45, 34, 0.85);
+}
+
+.mode-toggle:active {
+  transform: scale(0.97);
+}
+
+.interact-overlay {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 8;
+}
+
+.interact-card {
+  position: fixed;
+  left: 50%;
+  bottom: 76px;
+  transform: translateX(-50%);
+  max-width: min(420px, 86vw);
+  padding: 16px 24px;
+  border-radius: 16px;
+  border: 1px solid rgba(243, 234, 216, 0.28);
+  background: rgba(34, 26, 20, 0.82);
+  color: #f6eedf;
+  font-size: 16px;
+  line-height: 1.65;
+  text-align: center;
+  backdrop-filter: blur(8px);
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
+  pointer-events: auto;
+}
+
+.interact-close {
+  position: fixed;
+  left: 50%;
+  bottom: 24px;
+  transform: translateX(-50%);
+  padding: 8px 20px;
+  border: 1px solid rgba(243, 234, 216, 0.3);
+  border-radius: 999px;
+  background: rgba(38, 30, 24, 0.78);
+  color: #f3ead8;
+  font-size: 13px;
+  letter-spacing: 0.08em;
+  cursor: pointer;
+  pointer-events: auto;
+  backdrop-filter: blur(6px);
+}
+
+.interact-close:hover {
+  background: rgba(62, 48, 36, 0.92);
+}
+
+/* ---------- loading ---------- */
+.loader {
+  position: fixed;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  background: inherit;
+  transition: opacity 0.7s ease, visibility 0.7s ease;
+  z-index: 10;
+}
+
+.loader.is-hidden {
+  opacity: 0;
+  visibility: hidden;
+}
+
+.loader__inner {
+  width: min(280px, 62vw);
+  text-align: center;
+}
+
+.loader__title {
+  font-size: 13px;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: #6c5a46;
+  margin-bottom: 18px;
+}
+
+.loader__track {
+  height: 2px;
+  background: rgba(90, 72, 52, 0.16);
+  overflow: hidden;
+}
+
+.loader__bar {
+  display: block;
+  height: 100%;
+  width: 0;
+  background: linear-gradient(90deg, #a9855a, #6f5334);
+  transition: width 0.35s ease;
+}
+
+.loader__pct {
+  margin-top: 12px;
+  font-size: 11px;
+  letter-spacing: 0.14em;
+  color: #8a7660;
+  font-variant-numeric: tabular-nums;
+}

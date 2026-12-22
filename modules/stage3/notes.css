@@ -1,0 +1,117 @@
+/* Stage 3: sticky-note reading card + nailong easter-egg overlays.
+   Paper feel, not a modern UI card: warm stock, slight rotation, soft shadow. */
+
+.note-card-wrap {
+  position: fixed;
+  inset: 0;
+  display: grid;
+  place-items: end center;
+  padding: 0 16px 84px;
+  pointer-events: none;
+  z-index: 9;
+  opacity: 0;
+  transition: opacity 0.35s ease;
+}
+.note-card-wrap[hidden] { display: none; }
+.note-card-wrap.is-open { opacity: 1; }
+
+.note-card {
+  pointer-events: auto;
+  max-width: min(430px, 90vw);
+  padding: 26px 28px 18px;
+  background: #f2dfae;
+  color: #43331f;
+  border-radius: 3px 14px 4px 12px;
+  box-shadow: 0 18px 44px rgba(20, 12, 4, 0.45), inset 0 0 60px rgba(150, 110, 50, 0.14);
+  font-family: 'Segoe Print', 'Bradley Hand', 'Comic Sans MS', 'KaiTi', 'STKaiti',
+    'Microsoft YaHei', cursive;
+}
+.note-card__text {
+  font-size: 19px;
+  line-height: 1.75;
+  letter-spacing: 0.02em;
+}
+.note-card__close {
+  display: block;
+  margin: 16px 0 0 auto;
+  padding: 6px 18px;
+  border: 1px solid rgba(90, 64, 32, 0.45);
+  border-radius: 999px;
+  background: rgba(255, 250, 235, 0.55);
+  color: #5a4020;
+  font: inherit;
+  font-size: 14px;
+  cursor: pointer;
+}
+.note-card__close:hover { background: rgba(255, 250, 235, 0.9); }
+
+/* Easter egg: room dim + fade-to-cake veil (no countdown, no popup). */
+.stage3-veil {
+  position: fixed;
+  inset: 0;
+  background: radial-gradient(90% 90% at 50% 45%, rgba(24, 16, 10, 0.55), rgba(8, 5, 8, 0.96));
+  opacity: 0;
+  pointer-events: none;
+  z-index: 7;
+}
+
+/* Cake blessing text + quiet return entry.
+   Sits low and small under the cake (cake stays centre-upper), with a
+   soft dark gradient bed so it never fights the cake body. Segments
+   surface one by one: fade + blur-to-clear + slight rise, ~3s total. */
+.cake-blessing {
+  position: fixed;
+  left: 50%;
+  bottom: max(14px, 3vh);
+  transform: translate(-50%, 10px);
+  width: min(560px, 86vw);
+  margin: 0;
+  padding: 26px 26px 16px;
+  text-align: center;
+  color: #f6e8c8;
+  font-size: clamp(13px, 1.5vw, 15.5px);
+  line-height: 1.85;
+  letter-spacing: 0.05em;
+  text-shadow: 0 1px 10px rgba(0, 0, 0, 0.9), 0 0 26px rgba(255, 190, 90, 0.22);
+  background: linear-gradient(to top,
+    rgba(10, 6, 12, 0.62) 0%,
+    rgba(10, 6, 12, 0.38) 55%,
+    rgba(10, 6, 12, 0) 100%);
+  -webkit-mask-image: radial-gradient(115% 130% at 50% 88%, #000 62%, transparent 98%);
+  mask-image: radial-gradient(115% 130% at 50% 88%, #000 62%, transparent 98%);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 1.8s ease, transform 2.2s ease;
+  z-index: 9;
+}
+.cake-blessing.is-open { opacity: 1; transform: translate(-50%, 0); }
+.cake-blessing[hidden] { display: none; }
+.cake-blessing__seg {
+  opacity: 0;
+  filter: blur(7px);
+  transition: opacity 1.5s ease, filter 1.5s ease;
+  transition-delay: var(--seg-delay, 0s);
+}
+.cake-blessing.is-open .cake-blessing__seg { opacity: 1; filter: blur(0); }
+
+.cake-return {
+  position: fixed;
+  right: 20px;
+  bottom: 20px;
+  padding: 8px 18px;
+  border: 1px solid rgba(246, 232, 200, 0.35);
+  border-radius: 999px;
+  background: rgba(20, 14, 10, 0.55);
+  color: #f6e8c8;
+  font-size: 13px;
+  letter-spacing: 0.1em;
+  cursor: pointer;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 1.2s ease, background 0.2s ease;
+  z-index: 9;
+  backdrop-filter: blur(6px);
+}
+.cake-return.is-open { opacity: 1; pointer-events: auto; }
+.cake-return:hover { background: rgba(50, 36, 20, 0.75); }
+.cake-return[hidden] { display: none; }

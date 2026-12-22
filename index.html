@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>温暖复古卧室 · 3D 场景</title>
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='3' fill='%23b8946a'/%3E%3C/svg%3E" />
+    <link rel="stylesheet" href="./src/style.css" />
+    <link rel="stylesheet" href="./modules/stage2/shared.css" />
+    <link rel="stylesheet" href="./modules/stage2/letter.css" />
+    <link rel="stylesheet" href="./modules/stage2/newspaper.css" />
+    <link rel="stylesheet" href="./modules/stage3/notes.css" />
+    <script>
+      // ES module + GLB fetch are blocked on file://. Tell the viewer how to open it
+      // instead of leaving them on a 0% loading screen.
+      window.__roomFail = function (msg) {
+        var pct = document.querySelector('.loader__pct');
+        var title = document.querySelector('.loader__title');
+        if (!pct || pct.dataset.failed) return; // keep the first, most specific hint
+        pct.dataset.failed = '1';
+        if (title) title.textContent = '房间没能打开';
+        pct.style.cssText = 'max-width:30em;line-height:1.7;font-size:13px';
+        pct.textContent = msg || '请通过本地服务访问：http://127.0.0.1:5173/';
+      };
+      if (location.protocol === 'file:') {
+        document.addEventListener('DOMContentLoaded', function () {
+          window.__roomFail('不能直接双击 index.html 打开。请在 room3d 目录运行 node tools/serve.mjs 5173，然后访问 http://127.0.0.1:5173/');
+        });
+      }
+    </script>
+    <script type="importmap">
+      {
+        "imports": {
+          "three": "./vendor/three/build/three.module.js",
+          "three/addons/": "./vendor/three/examples/jsm/"
+        }
+      }
+    </script>
+  </head>
+  <body>
+    <div id="scene" class="scene"></div>
+    <button id="mode-toggle" class="mode-toggle" type="button">进入房间</button>
+    <p class="hint" id="hint">拖动旋转 · 滚轮 / 双指缩放 · 右键拖动平移 · 双击复位</p>
+
+    <div id="interact-overlay" class="interact-overlay" hidden>
+      <div id="interact-card" class="interact-card" hidden>
+        <p id="interact-text" class="interact-card__text"></p>
+      </div>
+      <button id="interact-close" class="interact-close" type="button">关闭 (ESC)</button>
+    </div>
+
+    <!-- Stage 3: easter-egg veil + cake blessing (hidden until triggered) -->
+    <div id="stage3-veil" class="stage3-veil"></div>
+    <p id="cake-blessing" class="cake-blessing" hidden></p>
+    <button id="cake-return" class="cake-return" type="button" hidden>回房间</button>
+
+    <div class="loader">
+      <div class="loader__inner">
+        <p class="loader__title">正在布置房间</p>
+        <div class="loader__track"><span class="loader__bar"></span></div>
+        <p class="loader__pct">0%</p>
+      </div>
+    </div>
+
+    <script src="./modules/stage2/letter-data.js"></script>
+    <script src="./modules/stage2/letter.js"></script>
+    <script src="./modules/stage2/newspaper-data.js"></script>
+    <script src="./modules/stage2/newspaper.js"></script>
+    <script type="module" src="./src/main.js" onerror="setTimeout(function(){window.__roomFail && window.__roomFail('脚本加载失败，请确认本地服务 http://127.0.0.1:5173/ 正在运行后刷新。')}, 0)"></script>
+  </body>
+</html>

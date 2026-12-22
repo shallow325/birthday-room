@@ -1,0 +1,7 @@
+node_modules/
+shots/
+assets.zip
+package-lock.json
+modules/stage3/test.html
+assets/_raw/
+assets/_alternates/
