@@ -28,80 +28,13 @@
         });
       }
     </script>
-    <!-- Big downloads (three.js, maps, posters, models) come from the
-         jsDelivr CDN mirror of this repo when served from GitHub Pages
-         (github.io itself is very slow on some mobile networks); local
-         dev (localhost/file) keeps relative paths. ?cdn=1 forces CDN,
-         ?cdn=0 forces relative. If the CDN module graph fails before the
-         room starts, reload once with ?cdn=0 (assets.js also falls back
-         per-file). App JS/CSS stay on the page origin so updates apply
-         immediately; CDN files are byte-identical, no recompression. -->
-    <script>
-      (function () {
-        var q = new URLSearchParams(location.search);
-        var useCdn = q.get('cdn') === '1' ||
-          (q.get('cdn') !== '0' && /\.github\.io$/.test(location.hostname));
-        var base = useCdn
-          ? 'https://cdn.jsdelivr.net/gh/shallow325/birthday-room@main/'
-          : './';
-        window.__roomAssetBase = base;
-        window.__roomUseCdn = useCdn;
-        function link(rel, href, attrs) {
-          var l = document.createElement('link');
-          l.rel = rel;
-          l.href = base + href;
-          if (attrs) for (var k in attrs) l.setAttribute(k, attrs[k]);
-          document.head.appendChild(l);
+    <script type="importmap">
+      {
+        "imports": {
+          "three": "./vendor/three/build/three.module.js",
+          "three/addons/": "./vendor/three/examples/jsm/"
         }
-        [
-          'vendor/three/build/three.module.js',
-          'vendor/three/examples/jsm/loaders/GLTFLoader.js',
-          'vendor/three/examples/jsm/utils/BufferGeometryUtils.js',
-          'vendor/three/examples/jsm/geometries/RoundedBoxGeometry.js',
-          'vendor/three/examples/jsm/environments/RoomEnvironment.js',
-          'vendor/three/examples/jsm/lights/RectAreaLightUniformsLib.js',
-          'vendor/three/examples/jsm/lights/RectAreaLightTexturesLib.js'
-        ].forEach(function (href) { link('modulepreload', href); });
-        [
-          ['assets/textures/floor/color.webp', 'high'],
-          ['assets/textures/wall/color.webp', 'high'],
-          ['assets/textures/wall/normal.webp', 'high'],
-          ['assets/textures/floor/normal.webp', 'high'],
-          ['assets/textures/floor/rough.webp', 'high'],
-          ['assets/textures/wall/rough.webp', 'high'],
-          ['assets/posters/poster-nailong.jpg', 'low'],
-          ['assets/posters/window-fuji.jpg', 'low'],
-          ['assets/models/ceramic_vase_01.glb', 'low'],
-          ['assets/models/Lantern_01.glb', 'low'],
-          ['assets/models/desk_lamp_arm_01.glb', 'low'],
-          ['assets/models/potted_plant_02.glb', 'low']
-        ].forEach(function (pair) {
-          link('preload', pair[0], { as: 'fetch', crossorigin: '', fetchpriority: pair[1] });
-        });
-        document.write('<script type="importmap">' + JSON.stringify({
-          imports: {
-            three: base + 'vendor/three/build/three.module.js',
-            'three/addons/': base + 'vendor/three/examples/jsm/'
-          }
-        }) + '<\/script>');
-        if (useCdn) {
-          window.__roomCdnFallback = function () {
-            if (window.__roomStarted) return;
-            try {
-              if (sessionStorage.getItem('roomCdnFallback')) return;
-              sessionStorage.setItem('roomCdnFallback', '1');
-            } catch (e) { /* private mode: still try once via URL */ }
-            var u = new URL(location.href);
-            u.searchParams.set('cdn', '0');
-            location.replace(u.href);
-          };
-          // CDN hanging (not erroring) for 90s before the room starts:
-          // fall back to the origin copy instead of sitting on the loader.
-          setTimeout(function () {
-            if (!window.__roomStarted) window.__roomCdnFallback();
-          }, 90000);
-        }
-      })();
+      }
     </script>
   </head>
   <body>
@@ -133,6 +66,6 @@
     <script src="./modules/stage2/letter.js"></script>
     <script src="./modules/stage2/newspaper-data.js"></script>
     <script src="./modules/stage2/newspaper.js"></script>
-    <script type="module" src="./src/main.js" onerror="setTimeout(function(){if(window.__roomCdnFallback){window.__roomCdnFallback();}else if(window.__roomFail){window.__roomFail('脚本加载失败，请确认本地服务 http://127.0.0.1:5173/ 正在运行后刷新。');}}, 0)"></script>
+    <script type="module" src="./src/main.js" onerror="setTimeout(function(){window.__roomFail && window.__roomFail('脚本加载失败，请确认本地服务 http://127.0.0.1:5173/ 正在运行后刷新。')}, 0)"></script>
   </body>
 </html>

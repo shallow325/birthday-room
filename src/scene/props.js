@@ -961,22 +961,14 @@ export function buildProps(models, mats, textures, sceneRefs) {
   group.name = 'props';
   const rnd = mulberry32(777);
 
-  // GLB props load after the room opens (src/assets.js); the holder is
-  // placed now and the real model drops in when it arrives.
-  const mount = (model, x, y, z, rotY = 0, onReady = null) => {
+  const mount = (model, x, y, z, rotY = 0) => {
+    prepareMeshes(model, { tint: new THREE.Color(0xe6ddcc) });
+    groundModel(model);
     const holder = new THREE.Group();
     holder.position.set(x, y, z);
     holder.rotation.y = rotY;
+    holder.add(model);
     group.add(holder);
-    const place = (real) => {
-      if (!real) return;
-      prepareMeshes(real, { tint: new THREE.Color(0xe6ddcc) });
-      groundModel(real);
-      holder.add(real);
-      onReady?.(real);
-    };
-    if (model.userData?.pendingModel) model.userData.pendingModel.then(place);
-    else place(model);
     return holder;
   };
 
@@ -991,16 +983,15 @@ export function buildProps(models, mats, textures, sceneRefs) {
   // --- desk lamp -----------------------------------------------------------
   const lampX = LAYOUT.desk.x + 0.5;
   const lampZ = LAYOUT.desk.z - 0.2;
-  const lampHolder = mount(models.deskLamp, lampX, sceneRefs.deskTop, lampZ, -0.5, (lamp) => {
-    // The GLB's arm is a saturated orange that fights the oak palette; a warm
-    // grey multiplier pulls it to muted terracotta without touching the bulb.
-    lamp.traverse((child) => {
-      if (!child.isMesh) return;
-      const mats2 = Array.isArray(child.material) ? child.material : [child.material];
-      for (const m of mats2) {
-        if (m && !/light/i.test(m.name || '')) { m.map = null; m.color.setHex(0x74604e); m.roughness = 0.68; if (m.emissive) m.emissive.setHex(0x140e08); m.metalness = 0.35; m.needsUpdate = true; }
-      }
-    });
+  const lampHolder = mount(models.deskLamp, lampX, sceneRefs.deskTop, lampZ, -0.5);
+  // The GLB's arm is a saturated orange that fights the oak palette; a warm
+  // grey multiplier pulls it to muted terracotta without touching the bulb.
+  models.deskLamp.traverse((child) => {
+    if (!child.isMesh) return;
+    const mats2 = Array.isArray(child.material) ? child.material : [child.material];
+    for (const m of mats2) {
+      if (m && !/light/i.test(m.name || '')) { m.map = null; m.color.setHex(0x74604e); m.roughness = 0.68; if (m.emissive) m.emissive.setHex(0x140e08); m.metalness = 0.35; m.needsUpdate = true; }
+    }
   });
 
   // --- vase ------------------------------------------------------------------

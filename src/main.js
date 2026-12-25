@@ -17,9 +17,6 @@ import { buildBedding } from './scene/bedding.js';
 import { buildRug } from './scene/rug.js';
 import { setupLights } from './scene/lights.js';
 
-// Module graph (incl. three.js) loaded: cancel index.html CDN fallback.
-window.__roomStarted = true;
-
 const container = document.getElementById('scene');
 const bar = document.querySelector('.loader__bar');
 const pct = document.querySelector('.loader__pct');
@@ -328,10 +325,8 @@ function updateEaster(dt) {
   }
 }
 
-// Progress is real downloaded bytes; the room opens once the critical
-// floor/wall maps land, posters/models keep filling in behind it.
-loadAssets((loadedBytes, totalBytes) => {
-  const p = Math.round((loadedBytes / totalBytes) * 100);
+loadAssets((loaded, total) => {
+  const p = Math.round((loaded / total) * 100);
   if (bar) bar.style.width = `${p}%`;
   if (pct) pct.textContent = `${p}%`;
 })
@@ -718,8 +713,7 @@ loadAssets((loadedBytes, totalBytes) => {
   })
   .catch((err) => {
     console.error(err);
-    if (pct) pct.textContent = '加载失败，点这里重试';
-    overlay?.addEventListener('click', () => location.reload(), { once: true });
+    if (pct) pct.textContent = '加载失败';
   });
 
 let windowView = false;

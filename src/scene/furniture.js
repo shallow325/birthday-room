@@ -321,23 +321,13 @@ export function buildFurniture(models, mats) {
   report.bookshelf = { size: shelfSize };
 
   // Plant stays a GLB (CC0), slightly scaled down so the pot stops dominating.
-  // It is the biggest model (2 MB), so it loads after the room opens and
-  // drops into its holder when it arrives (see src/assets.js).
-  const plantSize = new THREE.Vector3(0.5, 1, 0.5);
-  const plantHolder = attach(group, new THREE.Group(), plantSize, LAYOUT.plant, null);
+  const plant = models.plant;
+  prepareMeshes(plant, { tint: new THREE.Color(0xb7baa8) }); // desaturate leaves/pot
+  plant.scale.setScalar(0.9);
+  const plantSize = groundModel(plant);
+  plantSize.multiplyScalar(0.9);
+  const plantHolder = attach(group, plant, plantSize, LAYOUT.plant, [0.22, 0.22, 0.5]);
   report.plant = { size: plantSize };
-  const placePlant = (plant) => {
-    if (!plant) return;
-    prepareMeshes(plant, { tint: new THREE.Color(0xb7baa8) }); // desaturate leaves/pot
-    plant.scale.setScalar(0.9);
-    const size = groundModel(plant);
-    size.multiplyScalar(0.9);
-    plantSize.copy(size);
-    plantHolder.add(plant);
-    addContactShadow(plantHolder, size.x + 0.22, size.z + 0.22, { opacity: 0.5 });
-  };
-  if (models.plant.userData?.pendingModel) models.plant.userData.pendingModel.then(placePlant);
-  else placePlant(models.plant);
 
   return {
     group,
