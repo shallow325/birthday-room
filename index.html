@@ -28,6 +28,26 @@
         });
       }
     </script>
+    <!-- Start the big downloads during HTML parse, in parallel:
+         three.js first, then the floor/wall maps that gate opening the
+         room; posters/models are low priority and fill in afterwards. -->
+    <link rel="modulepreload" href="./vendor/three/build/three.module.js" />
+    <link rel="modulepreload" href="./vendor/three/examples/jsm/loaders/GLTFLoader.js" />
+    <link rel="modulepreload" href="./vendor/three/examples/jsm/geometries/RoundedBoxGeometry.js" />
+    <link rel="modulepreload" href="./vendor/three/examples/jsm/environments/RoomEnvironment.js" />
+    <link rel="modulepreload" href="./vendor/three/examples/jsm/lights/RectAreaLightUniformsLib.js" />
+    <link rel="preload" as="fetch" crossorigin href="./assets/textures/floor/color.webp" fetchpriority="high" />
+    <link rel="preload" as="fetch" crossorigin href="./assets/textures/wall/color.webp" fetchpriority="high" />
+    <link rel="preload" as="fetch" crossorigin href="./assets/textures/wall/normal.webp" fetchpriority="high" />
+    <link rel="preload" as="fetch" crossorigin href="./assets/textures/floor/normal.webp" fetchpriority="high" />
+    <link rel="preload" as="fetch" crossorigin href="./assets/textures/floor/rough.webp" fetchpriority="high" />
+    <link rel="preload" as="fetch" crossorigin href="./assets/textures/wall/rough.webp" fetchpriority="high" />
+    <link rel="preload" as="fetch" crossorigin href="./assets/posters/poster-nailong.jpg" fetchpriority="low" />
+    <link rel="preload" as="fetch" crossorigin href="./assets/posters/window-fuji.jpg" fetchpriority="low" />
+    <link rel="preload" as="fetch" crossorigin href="./assets/models/ceramic_vase_01.glb" fetchpriority="low" />
+    <link rel="preload" as="fetch" crossorigin href="./assets/models/Lantern_01.glb" fetchpriority="low" />
+    <link rel="preload" as="fetch" crossorigin href="./assets/models/desk_lamp_arm_01.glb" fetchpriority="low" />
+    <link rel="preload" as="fetch" crossorigin href="./assets/models/potted_plant_02.glb" fetchpriority="low" />
     <script type="importmap">
       {
         "imports": {

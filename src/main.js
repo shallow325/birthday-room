@@ -325,8 +325,10 @@ function updateEaster(dt) {
   }
 }
 
-loadAssets((loaded, total) => {
-  const p = Math.round((loaded / total) * 100);
+// Progress is real downloaded bytes; the room opens once the critical
+// floor/wall maps land, posters/models keep filling in behind it.
+loadAssets((loadedBytes, totalBytes) => {
+  const p = Math.round((loadedBytes / totalBytes) * 100);
   if (bar) bar.style.width = `${p}%`;
   if (pct) pct.textContent = `${p}%`;
 })
@@ -713,7 +715,8 @@ loadAssets((loaded, total) => {
   })
   .catch((err) => {
     console.error(err);
-    if (pct) pct.textContent = '加载失败';
+    if (pct) pct.textContent = '加载失败，点这里重试';
+    overlay?.addEventListener('click', () => location.reload(), { once: true });
   });
 
 let windowView = false;
