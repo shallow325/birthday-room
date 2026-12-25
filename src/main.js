@@ -17,6 +17,9 @@ import { buildBedding } from './scene/bedding.js';
 import { buildRug } from './scene/rug.js';
 import { setupLights } from './scene/lights.js';
 
+// Module graph (incl. three.js) loaded: cancel index.html CDN fallback.
+window.__roomStarted = true;
+
 const container = document.getElementById('scene');
 const bar = document.querySelector('.loader__bar');
 const pct = document.querySelector('.loader__pct');

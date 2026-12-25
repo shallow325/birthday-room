@@ -13,6 +13,13 @@
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 
+// On GitHub Pages the big files are fetched from the jsDelivr mirror of
+// this repo (index.html sets __roomAssetBase); locally this stays '' so
+// relative paths are used. A failed CDN download falls back to the
+// relative origin path per file (see fetchWithRetry).
+const ASSET_BASE = typeof window !== 'undefined' && window.__roomAssetBase
+  ? window.__roomAssetBase.replace(/^\.\//, '')
+  : '';
 const MODEL_DIR = 'assets/models';
 const TEX_DIR = 'assets/textures';
 const POSTER_DIR = 'assets/posters';
@@ -59,12 +66,19 @@ const TOTAL_BYTES =
   TEXTURE_FILES.reduce((sum, [, , , bytes]) => sum + bytes, 0) +
   Object.values(MODEL_BYTES).reduce((sum, bytes) => sum + bytes, 0);
 
-/** Download one file as an ArrayBuffer, streaming byte progress, 3 attempts. */
+/**
+ * Download one file as an ArrayBuffer, streaming byte progress.
+ * CDN first (2 attempts) when ASSET_BASE is set, then the relative origin
+ * path (2 attempts); local dev just retries the relative path 3 times.
+ */
 async function fetchWithRetry(url, priority, reportBytes) {
+  const plan = ASSET_BASE
+    ? [ASSET_BASE + url, ASSET_BASE + url, url, url]
+    : [url, url, url];
   let lastError = null;
-  for (let attempt = 0; attempt < 3; attempt += 1) {
+  for (let attempt = 0; attempt < plan.length; attempt += 1) {
     try {
-      const res = await fetch(url, { priority });
+      const res = await fetch(plan[attempt], { priority });
       if (!res.ok) throw new Error(`${url}: HTTP ${res.status}`);
       if (!res.body) {
         const buf = await res.arrayBuffer();
@@ -91,7 +105,7 @@ async function fetchWithRetry(url, priority, reportBytes) {
     } catch (err) {
       lastError = err;
       reportBytes(0); // restart this file's byte count on the next attempt
-      if (attempt < 2) await new Promise((r) => setTimeout(r, 800 * (attempt + 1)));
+      if (attempt < plan.length - 1) await new Promise((r) => setTimeout(r, 800 * (attempt + 1)));
     }
   }
   throw lastError;
